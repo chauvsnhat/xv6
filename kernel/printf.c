@@ -133,3 +133,19 @@ printfinit(void)
   initlock(&pr.lock, "pr");
   pr.locking = 1;
 }
+
+void
+backtrace(void)
+{
+  uint64 fp_curr;
+  uint64 top;
+
+  fp_curr = r_fp();               // fp hiện tại (của backtrace)
+  top = PGROUNDUP(fp_curr);       // làm tròn lên page, coi như "đỉnh stack"
+  printf("backtrace:\n");
+  while (fp_curr < top) {         // leo lên cho tới khi vượt qua page hiện tại
+    printf("%p\n", *(void **)(fp_curr - 8));   // in return address
+    fp_curr = (uint64) *(void **)(fp_curr - 16); // sang previous fp
+  }
+}
+
